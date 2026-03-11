@@ -110,4 +110,13 @@ FraudDetectionAI/
 ## Current Phase
 > Update this as the project progresses.
 
-**Active:** Phase 1 — Environment Setup
+**Completed:** Phase 1 (Environment Setup), Phase 2 (EDA), Phase 3 (Feature Engineering), Phase 4 (Model Training & Evaluation)
+
+**Active:** Phase 5 — FastAPI Serving Layer
+
+## Phase 4 Results (Random Forest on test set)
+- Test set: 554,082 rows | 1,643 fraud cases (0.2965%)
+- Features used: `amount`, `oldbalanceOrg`, `newbalanceOrig`, `oldbalanceDest`, `newbalanceDest`, `balanceDiffOrig`, `balanceDiffDest`, `relativeAmount`, `isAccountDrained`, `hour`, `isTRANSFER`
+- **Classifier A (isFlaggedFraud naive rule):** TP=3, FN=1640, FP=0 — 0.18% recall
+- **Classifier B (Random Forest):** TP=1637, FN=6, FP=0 — 99.6% recall
+- Model saved to `models/random_forest.joblib`

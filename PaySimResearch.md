@@ -37,18 +37,28 @@ Fraud in PaySim is exclusively on `TRANSFER` and `CASH-OUT` transactions. Highli
 `isFlaggedFraud` is already in the dataset — it's a real business rule (flag if transfer > 200,000). Treat it as **Classifier A** and the trained ML model as **Classifier B**, evaluated on the same test set.
 
 ### Evaluation Comparison (to produce in Phase 4)
-| Metric | Rule-based (`isFlaggedFraud`) | ML Model |
-|---|---|---|
-| Precision | TBD | TBD |
-| Recall | TBD | TBD |
-| F1 | TBD | TBD |
-| AUC-ROC | TBD | TBD |
-| False Positives (test set) | TBD | TBD |
+| Metric | Naive (`isFlaggedFraud`) | Realistic Rules | ML Model (goal) |
+|---|---|---|---|
+| Precision | 1.00 | 0.0016 | TBD |
+| Recall | 0.0019 (0.19%) | 0.9845 (98.5%) | TBD |
+| F1 | 0.0039 | 0.0032 | TBD |
+| AUC-ROC | — | — | TBD |
+| True Positives | 16 / 8,213 | 8,086 / 8,213 | TBD |
+| False Positives | 0 | 5,043,225 | TBD |
 
-### Why the Rule Will Lose
-- Most fraudulent transfers are under 200k — the rule misses them (low recall)
-- CASH-OUT fraud is ignored entirely by the rule
-- The rule will generate excessive false positives on large legitimate transfers
+**Realistic rules breakdown:**
+- `rule_account_drained`: account drained to zero on TRANSFER/CASH-OUT
+- `rule_balance_mismatch`: `abs((oldbalanceOrg - amount) - newbalanceOrig) > 1.0`
+- `rule_large_relative`: amount > 80% of account balance on TRANSFER/CASH-OUT
+- Combined with OR logic — flag if ANY rule fires
+
+**Interpretation:** The two baselines represent opposite failure modes. The naive rule catches nothing (0.2% recall). The realistic rules catch almost everything (98.5% recall) but flag 5M legitimate transactions — unusable in production. The balance mismatch rule over-triggers badly because PaySim's balance columns are imperfect for legitimate transactions. The ML model must find the middle ground: high recall with manageable false positives.
+
+### ML Target
+Beat both baselines simultaneously:
+- Recall significantly above 0.2% (naive rule)
+- Precision significantly above 0.16% (realistic rules)
+- F1 above 0.004 (both baselines)
 
 ### Three Ways to Demonstrate the Win
 1. **Confusion matrix side-by-side** — visual, easy to embed in README
