@@ -1,0 +1,10 @@
+{
+  "LiteBuildConfig": {
+    "apps": ["lab"]
+  },
+  "FederatedExtensionAddon": {
+    "extra_labextensions_path": [
+      "/Users/evanallen/Library/Python/3.9/share/jupyter/labextensions"
+    ]
+  }
+}
